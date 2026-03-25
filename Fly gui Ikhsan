@@ -1,0 +1,80 @@
+-- Fly GUI Ikhsan Style
+local player = game.Players.LocalPlayer
+local mouse = player:GetMouse()
+
+local flying = false
+local speed = 50
+
+-- GUI
+local screenGui = Instance.new("ScreenGui", game.CoreGui)
+screenGui.Name = "IkhsanFlyGui"
+
+local frame = Instance.new("Frame", screenGui)
+frame.Size = UDim2.new(0, 150, 0, 100)
+frame.Position = UDim2.new(0.1, 0, 0.4, 0)
+frame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+frame.Active = true
+frame.Draggable = true
+
+local button = Instance.new("TextButton", frame)
+button.Size = UDim2.new(1, 0, 0.5, 0)
+button.Text = "FLY: OFF"
+button.BackgroundColor3 = Color3.fromRGB(50,50,50)
+button.TextColor3 = Color3.new(1,1,1)
+
+local speedBox = Instance.new("TextBox", frame)
+speedBox.Size = UDim2.new(1, 0, 0.5, 0)
+speedBox.Position = UDim2.new(0,0,0.5,0)
+speedBox.Text = "Speed: 50"
+speedBox.BackgroundColor3 = Color3.fromRGB(40,40,40)
+speedBox.TextColor3 = Color3.new(1,1,1)
+
+-- Fly Function
+local function startFly()
+    local char = player.Character
+    local hrp = char:WaitForChild("HumanoidRootPart")
+
+    local bodyGyro = Instance.new("BodyGyro", hrp)
+    local bodyVel = Instance.new("BodyVelocity", hrp)
+
+    bodyGyro.P = 9e4
+    bodyGyro.maxTorque = Vector3.new(9e9, 9e9, 9e9)
+    bodyGyro.cframe = hrp.CFrame
+
+    bodyVel.velocity = Vector3.new(0,0,0)
+    bodyVel.maxForce = Vector3.new(9e9,9e9,9e9)
+
+    while flying do
+        game:GetService("RunService").RenderStepped:Wait()
+        local cam = workspace.CurrentCamera
+
+        bodyGyro.cframe = cam.CFrame
+        bodyVel.velocity =
+            (cam.CFrame.LookVector * speed) +
+            (cam.CFrame.RightVector * (mouse.KeyDown:Connect(function() end) and 0 or 0))
+    end
+
+    bodyGyro:Destroy()
+    bodyVel:Destroy()
+end
+
+-- Toggle
+button.MouseButton1Click:Connect(function()
+    flying = not flying
+    button.Text = flying and "FLY: ON" or "FLY: OFF"
+
+    if flying then
+        startFly()
+    end
+end)
+
+-- Speed Change
+speedBox.FocusLost:Connect(function()
+    local num = tonumber(speedBox.Text:match("%d+"))
+    if num then
+        speed = num
+        speedBox.Text = "Speed: "..num
+    else
+        speedBox.Text = "Speed: "..speed
+    end
+end)
