@@ -1,0 +1,85 @@
+-- Neonisan Fly GUI
+-- By neonisan
+
+local player = game.Players.LocalPlayer
+local mouse = player:GetMouse()
+
+-- GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "NeonisanFlyGUI"
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 200, 0, 100)
+frame.Position = UDim2.new(0.5, -100, 0.5, -50)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+frame.Parent = screenGui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0.3, 0)
+title.Text = "Neonisan Fly GUI"
+title.TextColor3 = Color3.fromRGB(0, 255, 255)
+title.BackgroundTransparency = 1
+title.Parent = frame
+
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0.8, 0, 0.4, 0)
+button.Position = UDim2.new(0.1, 0, 0.5, 0)
+button.Text = "FLY"
+button.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+button.TextColor3 = Color3.fromRGB(255,255,255)
+button.Parent = frame
+
+-- Fly System
+local flying = false
+local speed = 50
+
+function startFly()
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+
+```
+local bodyGyro = Instance.new("BodyGyro", hrp)
+bodyGyro.P = 9e4
+bodyGyro.maxTorque = Vector3.new(9e9, 9e9, 9e9)
+bodyGyro.cframe = hrp.CFrame
+
+local bodyVelocity = Instance.new("BodyVelocity", hrp)
+bodyVelocity.velocity = Vector3.new(0,0,0)
+bodyVelocity.maxForce = Vector3.new(9e9, 9e9, 9e9)
+
+while flying do
+    local move = Vector3.new(0,0,0)
+    if game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.W) then
+        move = move + (workspace.CurrentCamera.CFrame.LookVector)
+    end
+    if game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.S) then
+        move = move - (workspace.CurrentCamera.CFrame.LookVector)
+    end
+    if game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.A) then
+        move = move - (workspace.CurrentCamera.CFrame.RightVector)
+    end
+    if game:GetService("UserInputService"):IsKeyDown(Enum.KeyCode.D) then
+        move = move + (workspace.CurrentCamera.CFrame.RightVector)
+    end
+
+    bodyVelocity.velocity = move * speed
+    bodyGyro.cframe = workspace.CurrentCamera.CFrame
+    task.wait()
+end
+
+bodyGyro:Destroy()
+bodyVelocity:Destroy()
+```
+
+end
+
+button.MouseButton1Click:Connect(function()
+flying = not flying
+if flying then
+button.Text = "STOP"
+startFly()
+else
+button.Text = "FLY"
+end
+end)
